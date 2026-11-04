@@ -1,6 +1,6 @@
 zabbix_export:
   version: '6.0'
-  date: '2026-10-21T23:37:21Z'
+  date: '2026-11-04T16:46:19Z'
   groups:
     - uuid: 0957b5d9d6304a5dac8441c02f2c4822
       name: 'Load Balance'
@@ -74,6 +74,49 @@ zabbix_export:
             - uuid: ef947405200c40e7865be78df0bd915d
               expression: '(last(/A10_ZABBIX_STATE/a10_vrrpa_state.sh[{HOST.CONN}],#1)<>last(/A10_ZABBIX_STATE/a10_vrrpa_state.sh[{HOST.CONN}],#2))=1'
               name: 'VRRP State Change'
+              manual_close: 'YES'
+      discovery_rules:
+        - uuid: 22b5bd8ca22449dca8d6ba7532e1c263
+          name: 'A10 Partition Discovery'
+          type: EXTERNAL
+          key: 'a10_partition_discovery.sh[{HOST.CONN}]'
+          delay: 1d
+          item_prototypes:
+            - uuid: 2318a8903018469e91dfaf2ff13380db
+              name: '{#PARTITION} Config Time'
+              type: EXTERNAL
+              key: 'a10_partition_configtime.sh[{HOST.CONN},{#PARTITION}]'
+              delay: 1h
+              trends: '0'
+              value_type: TEXT
+              tags:
+                - tag: Application
+                  value: 'High Availability'
+              trigger_prototypes:
+                - uuid: 9a08798d92aa41d5b2a3c94088f6a641
+                  expression: '(last(/A10_ZABBIX_STATE/a10_partition_configtime.sh[{HOST.CONN},{#PARTITION}],#1)<>last(/A10_ZABBIX_STATE/a10_partition_configtime.sh[{HOST.CONN},{#PARTITION}],#2))=1'
+                  name: '{#PARTITION} Config has been changed'
+                  manual_close: 'YES'
+            - uuid: bc189f3128a442d78f1db3338d059131
+              name: '{#PARTITION} Config Last Saved'
+              type: EXTERNAL
+              key: 'a10_partition_lastsaved.sh[{HOST.CONN},{#PARTITION}]'
+              delay: 1h
+              tags:
+                - tag: Application
+                  value: 'High Availability'
+            - uuid: ce508e2ffbe649cd8737235c96f9ff6c
+              name: '{#PARTITION} Config Last Updated'
+              type: EXTERNAL
+              key: 'a10_partition_lastupdated.sh[{HOST.CONN},{#PARTITION}]'
+              delay: 1h
+              tags:
+                - tag: Application
+                  value: 'High Availability'
+          trigger_prototypes:
+            - uuid: 8bec8b8bac504895b007cf226db36344
+              expression: 'last(/A10_ZABBIX_STATE/a10_partition_lastupdated.sh[{HOST.CONN},{#PARTITION}])>last(/A10_ZABBIX_STATE/a10_partition_lastsaved.sh[{HOST.CONN},{#PARTITION}])'
+              name: '{#PARTITION} Config has been changed and is not saved'
               manual_close: 'YES'
       tags:
         - tag: class
