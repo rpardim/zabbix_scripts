@@ -1,0 +1,267 @@
+zabbix_export:
+  version: '6.0'
+  date: '2026-12-16T15:48:32Z'
+  groups:
+    - uuid: 75a6cfad76694b6f835bbb4a0cc1afb8
+      name: Templates_Network
+  templates:
+    - uuid: 8f584c7da71948c8878bb1512787e067
+      template: Nmap_PortsCheck
+      name: Nmap_PortsCheck
+      groups:
+        - name: Templates_Network
+      items:
+        - uuid: 9e9219f9030d48269cb8cf38dcbfaac6
+          name: 'Nmap TCP Scan'
+          type: HTTP_AGENT
+          key: nmap.tcpscan
+          delay: 12h
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var data = JSON.parse(value);
+                  
+                  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+                      throw new Error("JSON invalido");
+                  }
+                  
+                  if (data.error) {
+                      throw new Error(data.error);
+                  }
+                  
+                  return JSON.stringify(data);
+          timeout: 60s
+          url: 'http://127.0.0.1/zabbix-nmap/tcp/scan.json'
+        - uuid: 1bf8c364c662424ab9a131cbe61228d5
+          name: 'Nmap TCP Status'
+          type: HTTP_AGENT
+          key: nmap.tcpstatus
+          delay: 12h
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var data = JSON.parse(value);
+                  
+                  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+                      throw new Error("JSON invalido");
+                  }
+                  
+                  if (data.error) {
+                      throw new Error(data.error);
+                  }
+                  
+                  return JSON.stringify(data);
+          timeout: 60s
+          url: 'http://127.0.0.1/zabbix-nmap/tcp/status.json'
+        - uuid: 8fe1ff87628f440bb9a62fe702cf328e
+          name: 'Nmap UDP Scan'
+          type: HTTP_AGENT
+          key: nmap.udpscan
+          delay: 12h
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var data = JSON.parse(value);
+                  
+                  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+                      throw new Error("JSON invalido");
+                  }
+                  
+                  if (data.error) {
+                      throw new Error(data.error);
+                  }
+                  
+                  return JSON.stringify(data);
+          timeout: 60s
+          url: 'http://127.0.0.1/zabbix-nmap/udp/scan.json'
+        - uuid: 0219f0289b344159a81c2837cb88fe29
+          name: 'Nmap UDP Status'
+          type: HTTP_AGENT
+          key: nmap.udpstatus
+          delay: 12h
+          trends: '0'
+          value_type: TEXT
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var data = JSON.parse(value);
+                  
+                  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+                      throw new Error("JSON invalido");
+                  }
+                  
+                  if (data.error) {
+                      throw new Error(data.error);
+                  }
+                  
+                  return JSON.stringify(data);
+          timeout: 60s
+          url: 'http://127.0.0.1/zabbix-nmap/udp/status.json'
+      discovery_rules:
+        - uuid: 38e6c069ff084b8ab6377051e35a60e6
+          name: 'Nmap TCP Discovery'
+          type: DEPENDENT
+          key: nmap.tcpdiscovery
+          delay: '0'
+          item_prototypes:
+            - uuid: b44611a6d0044c4b96a287c1fc2add13
+              name: 'Nmap TCP {#IP}:{#PORT}'
+              type: DEPENDENT
+              key: 'nmap.tcp.status[{#IP},{#PORT}]'
+              delay: '0'
+              valuemap:
+                name: 'Nmap Status'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var hosts = JSON.parse(value);
+                      
+                      var ip = "{#IP}";
+                      var port = "{#PORT}";
+                      
+                      if (
+                          Object.prototype.hasOwnProperty.call(hosts, ip) &&
+                          Object.prototype.hasOwnProperty.call(hosts[ip], port) &&
+                          hosts[ip][port] === "open"
+                      ) {
+                          return 1;
+                      }
+                      
+                      return 0;
+              master_item:
+                key: nmap.tcpscan
+              tags:
+                - tag: class
+                  value: network
+              trigger_prototypes:
+                - uuid: e5256af9cfeb4e2483f10bad01d764e9
+                  expression: 'last(/Nmap_PortsCheck/nmap.tcp.status[{#IP},{#PORT}])=1'
+                  name: 'Discovered open port {#PORT}/tcp on {#IP}'
+                  manual_close: 'YES'
+          master_item:
+            key: nmap.tcpscan
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var hosts = JSON.parse(value);
+                  var discovery = [];
+                  
+                  for (var ip in hosts) {
+                  
+                      if (!Object.prototype.hasOwnProperty.call(hosts, ip)) {
+                          continue;
+                      }
+                  
+                      for (var port in hosts[ip]) {
+                  
+                          if (hosts[ip][port] === "open") {
+                  
+                              discovery.push({
+                                  "{#IP}": ip,
+                                  "{#PORT}": port,
+                                  "{#PROTO}": "tcp"
+                              });
+                  
+                          }
+                      }
+                  }
+                  
+                  return JSON.stringify({
+                      data: discovery
+                  });
+        - uuid: bf73b75b34d54524844932f43461fed9
+          name: 'Nmap UDP Discovery'
+          type: DEPENDENT
+          key: nmap.udpdiscovery
+          delay: '0'
+          item_prototypes:
+            - uuid: 7d96fcf0e3554961abe611b72efea9be
+              name: 'Nmap UDP {#IP}:{#PORT}'
+              type: DEPENDENT
+              key: 'nmap.udp.status[{#IP},{#PORT}]'
+              delay: '0'
+              valuemap:
+                name: 'Nmap Status'
+              preprocessing:
+                - type: JAVASCRIPT
+                  parameters:
+                    - |
+                      var hosts = JSON.parse(value);
+                      
+                      var ip = "{#IP}";
+                      var port = "{#PORT}";
+                      
+                      if (
+                          Object.prototype.hasOwnProperty.call(hosts, ip) &&
+                          Object.prototype.hasOwnProperty.call(hosts[ip], port) &&
+                          hosts[ip][port] === "open"
+                      ) {
+                          return 1;
+                      }
+                      
+                      return 0;
+              master_item:
+                key: nmap.udpscan
+              tags:
+                - tag: class
+                  value: network
+              trigger_prototypes:
+                - uuid: dd1ee101da4a46f2988a16940fd748f6
+                  expression: 'last(/Nmap_PortsCheck/nmap.udp.status[{#IP},{#PORT}])=1'
+                  name: 'Discovered open port {#PORT}/udp on {#IP}'
+                  manual_close: 'YES'
+          master_item:
+            key: nmap.udpscan
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - |
+                  var hosts = JSON.parse(value);
+                  var discovery = [];
+                  
+                  for (var ip in hosts) {
+                  
+                      if (!Object.prototype.hasOwnProperty.call(hosts, ip)) {
+                          continue;
+                      }
+                  
+                      for (var port in hosts[ip]) {
+                  
+                          if (hosts[ip][port] === "open") {
+                  
+                              discovery.push({
+                                  "{#IP}": ip,
+                                  "{#PORT}": port,
+                                  "{#PROTO}": "udp"
+                              });
+                  
+                          }
+                      }
+                  }
+                  
+                  return JSON.stringify({
+                      data: discovery
+                  });
+      tags:
+        - tag: class
+          value: network
+      valuemaps:
+        - uuid: a1b35b45f79e45b79f414bf5619849c6
+          name: 'Nmap Status'
+          mappings:
+            - value: '0'
+              newvalue: 'Not Open'
+            - value: '1'
+              newvalue: Open
