@@ -1,6 +1,6 @@
 zabbix_export:
   version: '6.0'
-  date: '2026-12-16T15:48:32Z'
+  date: '2026-12-16T16:19:39Z'
   groups:
     - uuid: 75a6cfad76694b6f835bbb4a0cc1afb8
       name: Templates_Network
@@ -34,7 +34,10 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://[{HOST.CONN}/zabbix-nmap/tcp/scan.json'
+          url: 'http://{HOST.CONN}/zabbix-nmap/tcp/scan.json'
+          tags:
+            - tag: Application
+              value: Nmap
         - uuid: 1bf8c364c662424ab9a131cbe61228d5
           name: 'Nmap TCP Status'
           type: HTTP_AGENT
@@ -58,7 +61,10 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://[{HOST.CONN}/zabbix-nmap/tcp/status.json'
+          url: 'http://{HOST.CONN}/zabbix-nmap/tcp/status.json'
+          tags:
+            - tag: Application
+              value: Nmap
         - uuid: 8fe1ff87628f440bb9a62fe702cf328e
           name: 'Nmap UDP Scan'
           type: HTTP_AGENT
@@ -82,7 +88,10 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://[{HOST.CONN}/zabbix-nmap/udp/scan.json'
+          url: 'http://{HOST.CONN}/zabbix-nmap/udp/scan.json'
+          tags:
+            - tag: Application
+              value: Nmap
         - uuid: 0219f0289b344159a81c2837cb88fe29
           name: 'Nmap UDP Status'
           type: HTTP_AGENT
@@ -106,7 +115,10 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://[{HOST.CONN}/zabbix-nmap/udp/status.json'
+          url: 'http://{HOST.CONN}/zabbix-nmap/udp/status.json'
+          tags:
+            - tag: Application
+              value: Nmap
       discovery_rules:
         - uuid: 38e6c069ff084b8ab6377051e35a60e6
           name: 'Nmap TCP Discovery'
@@ -142,8 +154,8 @@ zabbix_export:
               master_item:
                 key: nmap.tcpscan
               tags:
-                - tag: class
-                  value: network
+                - tag: component
+                  value: 'TCP Port'
               trigger_prototypes:
                 - uuid: e5256af9cfeb4e2483f10bad01d764e9
                   expression: 'last(/Nmap_PortsCheck/nmap.tcp.status[{#IP},{#PORT}])=1'
@@ -215,8 +227,8 @@ zabbix_export:
               master_item:
                 key: nmap.udpscan
               tags:
-                - tag: class
-                  value: network
+                - tag: component
+                  value: 'UDP Port'
               trigger_prototypes:
                 - uuid: dd1ee101da4a46f2988a16940fd748f6
                   expression: 'last(/Nmap_PortsCheck/nmap.udp.status[{#IP},{#PORT}])=1'
