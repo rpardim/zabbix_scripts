@@ -34,7 +34,7 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://127.0.0.1/zabbix-nmap/tcp/scan.json'
+          url: 'http://[{HOST.CONN}/zabbix-nmap/tcp/scan.json'
         - uuid: 1bf8c364c662424ab9a131cbe61228d5
           name: 'Nmap TCP Status'
           type: HTTP_AGENT
@@ -58,7 +58,7 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://127.0.0.1/zabbix-nmap/tcp/status.json'
+          url: 'http://[{HOST.CONN}/zabbix-nmap/tcp/status.json'
         - uuid: 8fe1ff87628f440bb9a62fe702cf328e
           name: 'Nmap UDP Scan'
           type: HTTP_AGENT
@@ -82,7 +82,7 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://127.0.0.1/zabbix-nmap/udp/scan.json'
+          url: 'http://[{HOST.CONN}/zabbix-nmap/udp/scan.json'
         - uuid: 0219f0289b344159a81c2837cb88fe29
           name: 'Nmap UDP Status'
           type: HTTP_AGENT
@@ -106,7 +106,7 @@ zabbix_export:
                   
                   return JSON.stringify(data);
           timeout: 60s
-          url: 'http://127.0.0.1/zabbix-nmap/udp/status.json'
+          url: 'http://[{HOST.CONN}/zabbix-nmap/udp/status.json'
       discovery_rules:
         - uuid: 38e6c069ff084b8ab6377051e35a60e6
           name: 'Nmap TCP Discovery'
