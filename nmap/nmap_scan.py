@@ -290,7 +290,7 @@ def scan(networks, ports, protocol, timeout, max_retries):
     start_time = time.monotonic()
     last_update = start_time
 
-    scan_type = "-sT" if protocol == "tcp" else "-sU"
+    scan_type = "-sS" if protocol == "tcp" else "-sU"
 
     cmd = [
         "/usr/bin/nmap",
